@@ -1,0 +1,28 @@
+# --- Never commit ---------------------------------------------------------------
+# Secrets (API keys, local settings)
+.env
+.streamlit/secrets.toml
+
+# Data: ~18 GB (BDNB dumps, DuckDB database, Qdrant index). Rebuilt by scripts 01 -> 07.
+data/
+
+# Downloaded tools (qdrant.exe ~86 MB): see README, "Installation"
+tools/
+
+# Python environment and generated files
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Runtime leftovers
+.qdrant-initialized
+*.log
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

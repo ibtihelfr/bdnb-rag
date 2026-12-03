@@ -1,0 +1,11 @@
+# Streamlit settings for step 11 (read automatically when started from the project folder)
+[server]
+address = "127.0.0.1"      # reachable from this PC only
+port = 8501
+headless = true            # don't ask for an e-mail on first start
+
+[browser]
+gatherUsageStats = false   # no usage statistics sent to Streamlit
+
+[theme]
+primaryColor = "#257de0"
