@@ -23,6 +23,9 @@ import pydeck as pdk
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # the bdnb_rag package (cloud demo)
+# Online demo: the app's "Secrets" become environment variables only once loaded. Load them
+# NOW, before bdnb_rag.config reads the environment (no secrets file on the PC: does nothing).
+st.secrets.load_if_toml_exists()
 
 from api_client import APIClient, APIError
 from bdnb_rag import config
