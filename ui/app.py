@@ -14,15 +14,23 @@ Anything that must survive a click (the conversation, the last search) lives in
 st.session_state; slow and stable things (lists of communes) are cached.
 """
 
+from pathlib import Path
 import statistics
+import sys
 
 import altair as alt
 import pydeck as pdk
 import streamlit as st
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # the bdnb_rag package (cloud demo)
+
 from api_client import APIClient, APIError
+from bdnb_rag import config
+from cloud import start_backend
 
 st.set_page_config(page_title="BDNB Essonne - assistant bâtiments", page_icon="🏠", layout="wide")
+if config.CLOUD_DEMO:
+    start_backend()      # online demo: data + API started inside this app (once)
 
 # Official colours of the French energy label (A = best, G = worst)
 DPE_COLORS = {"A": [0, 156, 109], "B": [82, 177, 83], "C": [120, 189, 118], "D": [244, 231, 15],
@@ -275,17 +283,19 @@ def sidebar():
     with st.sidebar:
         st.title("🏠 BDNB Essonne")
         st.caption("Base de Données Nationale des Bâtiments, département 91. "
-                   "Tout tourne sur ce PC : base, index et modèle de langage.")
+                   + ("Démo en ligne : base et index sur le serveur, réponses rédigées par un LLM via API."
+                      if config.LLM_PROVIDER != "ollama" else
+                      "Tout tourne sur ce PC : base, index et modèle de langage."))
         st.subheader("État du système")
         try:
             checks = health()
         except APIError as error:
             st.error(str(error))
             checks = {}
-        labels = {"duckdb": "Base DuckDB", "qdrant": "Index Qdrant", "ollama": "LLM Ollama"}
+        labels = {"duckdb": "Base DuckDB", "qdrant": "Index Qdrant", "llm": "LLM"}
         details = {"duckdb": lambda c: f"{fmt(c.get('batiments'))} bâtiments",
                    "qdrant": lambda c: f"{fmt(c.get('points'))} documents",
-                   "ollama": lambda c: c.get("modele", "")}
+                   "llm": lambda c: c.get("modele", "")}
         for name, label in labels.items():
             check = checks.get(name)
             if check is None:

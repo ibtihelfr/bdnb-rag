@@ -1,0 +1,15 @@
+# Dependencies for the online demo on Streamlit Community Cloud (it reads this file).
+# Same list as pyproject.toml (used on the PC with `pip install -e .`), plus huggingface_hub.
+requests>=2.32
+duckdb>=2.0
+fastembed>=0.9
+qdrant-client>=1.15
+httpx>=0.28
+pydantic>=2.10
+fastapi>=0.115
+uvicorn>=0.34
+python-dotenv>=1.0
+streamlit>=1.50
+pydeck>=0.9
+altair>=5.5
+huggingface_hub>=0.30

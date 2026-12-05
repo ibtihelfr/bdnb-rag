@@ -21,7 +21,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from bdnb_rag.extraction import FilterExtractor
-from bdnb_rag.llm import OllamaLLM
+from bdnb_rag.llm import make_llm
 from bdnb_rag.retriever import Retriever, normalize
 from bdnb_rag.stats import GROUPINGS, MEASURES, compute_stats, format_stats
 
@@ -34,7 +34,7 @@ OFF_TOPIC_ANSWER = ("Je suis spécialisé dans les bâtiments de l'Essonne (91) 
 
 
 # ---------------------------------------------------------------------------
-# 1. The plan: the small form the LLM fills (JSON schema enforced by Ollama)
+# 1. The plan: the small form the LLM fills (JSON schema enforced by the LLM server)
 # ---------------------------------------------------------------------------
 
 class Plan(BaseModel):
@@ -98,7 +98,7 @@ Règles :
 1. Réponds UNIQUEMENT avec les informations des DONNÉES fournies. N'invente aucun chiffre, aucune adresse.
 2. Pour des fiches de bâtiments numérotées, cite-les avec leur numéro entre crochets, par exemple [1].
 3. Pour une statistique, donne le RÉSULTAT exact et précise sur combien de bâtiments il est calculé.
-4. Si les données ne permettent pas de répondre, dis-le en une phrase.
+4. Si les données ne répondent qu'en partie, donne ce qu'elles contiennent (avec les numéros des fiches) puis dis en une phrase ce qui manque. Si elles ne contiennent rien d'utile, dis-le en une phrase.
 5. N'ajoute AUCUNE remarque ou avertissement de ton invention (fraîcheur ou limites des données...) : uniquement les avertissements écrits dans les DONNÉES.
 6. Va droit au but : 2 à 5 phrases en français, sans titre, sans phrase de conclusion."""
 
@@ -130,7 +130,7 @@ class Assistant:
 
     def __init__(self, retriever=None, llm=None):
         self.retriever = retriever or Retriever()
-        self.llm = llm or OllamaLLM()
+        self.llm = llm or make_llm()
         communes = [name for name, _ in self.retriever._communes.values()]
         self.extractor = FilterExtractor(communes)
 

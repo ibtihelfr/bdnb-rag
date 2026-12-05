@@ -114,6 +114,39 @@ Ce script ouvre Qdrant, l'API et l'interface, chacun dans sa propre fenêtre, pu
 - **API (documentation interactive)** : http://127.0.0.1:8000/docs
 - **Assistant en ligne de commande** : `python scripts\09_chat.py --debug`
 
+## Démo en ligne (gratuite)
+
+La démo en ligne n'utilise que des offres gratuites, sans carte bancaire :
+
+| Morceau | Hébergement |
+|---|---|
+| Interface + API + DuckDB | [Streamlit Community Cloud](https://streamlit.io/cloud) : `ui/app.py` démarre l'API dans un thread ([ui/cloud.py](ui/cloud.py)) |
+| Index vectoriel | [Qdrant Cloud](https://cloud.qdrant.io), cluster gratuit (1 Go de RAM : vecteurs sur disque + copie compressée int8 en RAM) |
+| Fichier DuckDB | dataset Hugging Face, téléchargé au démarrage |
+| LLM | Gemini via son API compatible OpenAI (`LLM_PROVIDER=openai`) |
+
+Mise en place :
+
+```powershell
+python scripts
+_upload_duckdb_hf.py      # DuckDB -> dataset Hugging Face (après hf auth login)
+python scripts_copy_to_qdrant_cloud.py  # index Qdrant local -> Qdrant Cloud
+```
+
+Puis, sur Streamlit Community Cloud : nouvelle appli depuis ce dépôt, fichier `ui/app.py`, et dans
+**Secrets** :
+
+```toml
+CLOUD_DEMO = "1"
+LLM_PROVIDER = "openai"
+LLM_API_KEY = "..."
+QDRANT_URL = "https://xxxx.cloud.qdrant.io:6333"
+QDRANT_API_KEY = "..."
+```
+
+Un cluster Qdrant gratuit est suspendu après une semaine sans utilisation : la tâche GitHub
+[keep-qdrant-awake.yml](.github/workflows/keep-qdrant-awake.yml) l'interroge tous les 3 jours.
+
 ## Tests
 
 ```powershell

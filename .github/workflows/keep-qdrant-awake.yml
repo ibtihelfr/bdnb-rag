@@ -1,0 +1,24 @@
+# Qdrant Cloud suspends a FREE cluster after 1 week without use (and deletes it 3 weeks later).
+# This small job asks it a question every 3 days, so the online demo stays available.
+# Needs two repository secrets (GitHub: Settings > Secrets and variables > Actions):
+#   QDRANT_URL      https://xxxx.cloud.qdrant.io
+#   QDRANT_API_KEY  the cluster's API key
+name: Garder Qdrant Cloud éveillé
+
+on:
+  schedule:
+    - cron: "17 6 */3 * *"     # 06:17 UTC, every 3 days
+  workflow_dispatch:            # "Run workflow" button, to test it
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Compter les points de la collection
+        env:
+          QDRANT_URL: ${{ secrets.QDRANT_URL }}
+          QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
+        run: |
+          curl --fail --silent --show-error -X POST "${QDRANT_URL%/}/collections/bdnb/points/count" \
+            -H "api-key: ${QDRANT_API_KEY}" -H "Content-Type: application/json" \
+            -d '{"exact": false}'

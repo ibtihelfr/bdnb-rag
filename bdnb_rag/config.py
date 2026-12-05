@@ -20,6 +20,12 @@ DB_PATH = Path(os.getenv("BDNB_DB_PATH", DATA_DIR / "bdnb.duckdb"))
 # --- Vector database ----------------------------------------------------------------
 QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333")
 QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "bdnb")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY") or None   # only for Qdrant Cloud (online demo)
+
+# --- Online demo (Streamlit Community Cloud) ------------------------------------------
+# CLOUD_DEMO=1: the interface downloads the DuckDB file and starts the API by itself (ui/cloud.py)
+CLOUD_DEMO = os.getenv("CLOUD_DEMO", "0") == "1"
+DATA_REPO = os.getenv("DATA_REPO", "ibtihelfr/bdnb-essonne-data")   # Hugging Face dataset
 
 # --- Embeddings (changing these requires re-running step 7) ---------------------------
 DENSE_MODEL = "minishlab/potion-multilingual-128M"
@@ -27,6 +33,20 @@ DENSE_DIM = 256
 SPARSE_MODEL = "Qdrant/bm25"
 BM25_LANGUAGE = "french"     # French stemming + stop words ("maisons" -> "maison")
 BM25_AVG_LEN = 20            # average number of words in texte_embedding
+
+# --- LLM: which one writes the answers ---------------------------------------------------
+# "ollama" : local model on this PC (default, free, private, slow on a CPU)
+# "openai" : any cloud API that speaks the OpenAI format. Used for the online demo, with
+#            Google Gemini by default (free tier, key made with a simple Google account).
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama").lower()
+
+# --- Cloud LLM (OpenAI-compatible API: Google Gemini by default) -------------------------
+# Other examples: Groq "https://api.groq.com/openai/v1" + "openai/gpt-oss-120b",
+#                 Mistral "https://api.mistral.ai/v1" + "mistral-small-latest".
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gemini-3.5-flash-lite")
+LLM_API_KEY = (os.getenv("LLM_API_KEY") or os.getenv("GEMINI_API_KEY")
+               or os.getenv("OPENAI_API_KEY") or os.getenv("GROQ_API_KEY", ""))
 
 # --- Local LLM (Ollama) --------------------------------------------------------------
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")

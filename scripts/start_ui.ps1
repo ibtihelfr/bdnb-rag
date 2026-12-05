@@ -12,4 +12,4 @@ if (Get-NetTCPConnection -LocalPort 8501 -State Listen -ErrorAction SilentlyCont
 Set-Location $project
 # open the browser once the server has had time to start
 Start-Job { Start-Sleep -Seconds 5; Start-Process "http://127.0.0.1:8501" } | Out-Null
-& "$project\.venv\Scripts\python.exe" -m streamlit run ui\app.py
+& "$project\.venv\Scripts\python.exe" -m streamlit run ui\app.py --server.address 127.0.0.1 --server.port 8501   # this PC only

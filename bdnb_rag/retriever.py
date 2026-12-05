@@ -77,8 +77,8 @@ def point_id(doc_id):
 class Retriever:
 
     def __init__(self, qdrant_url=config.QDRANT_URL, db_path=config.DB_PATH,
-                 collection=config.QDRANT_COLLECTION):
-        self.qdrant = QdrantClient(url=qdrant_url, prefer_grpc=True, timeout=30)
+                 collection=config.QDRANT_COLLECTION, api_key=config.QDRANT_API_KEY):
+        self.qdrant = QdrantClient(url=qdrant_url, api_key=api_key, prefer_grpc=True, timeout=30)
         self.collection = collection
         # read_only: several processes (API, scripts) can read at the same time
         self.db = duckdb.connect(str(db_path), read_only=True)

@@ -3,7 +3,7 @@
 Start:  powershell -ExecutionPolicy Bypass -File scripts\\start_api.ps1
 Docs:   http://127.0.0.1:8000/docs   (interactive page: try every endpoint from the browser)
 
-    GET  /health               is everything up? (DuckDB, Qdrant, Ollama)
+    GET  /health               is everything up? (DuckDB, Qdrant, LLM)
     GET  /meta                 lists for the UI: communes, usages, DPE classes, measures, groupings
     POST /ask                  question -> complete answer (JSON). Waits for the LLM: 20-70 s
     POST /ask/stream           same pipeline, streamed as NDJSON events (plan, context, tokens, done)
@@ -98,7 +98,7 @@ async def lifespan(app):
 app = FastAPI(
     title="BDNB RAG - Essonne (91)",
     description="Questions en français sur les bâtiments de l'Essonne : recherche hybride (Qdrant), "
-                "statistiques (DuckDB) et réponses rédigées par un LLM local (Ollama).",
+                "statistiques (DuckDB) et réponses rédigées par un LLM (Ollama en local, ou une API comme Gemini).",
     version="0.1.0",
     lifespan=lifespan,
 )
@@ -144,14 +144,7 @@ def health(request: Request):
         checks["qdrant"] = {"ok": True, "points": info.points_count}
     except Exception:
         checks["qdrant"] = {"ok": False, "erreur": QDRANT_DOWN}
-    try:
-        tags = assistant.llm.http.get(f"{assistant.llm.url}/api/tags", timeout=3).json()
-        models = [m["name"] for m in tags.get("models", [])]
-        checks["ollama"] = {"ok": assistant.llm.model in models, "modele": assistant.llm.model}
-        if assistant.llm.model not in models:
-            checks["ollama"]["erreur"] = f"Modèle absent : ollama pull {assistant.llm.model}"
-    except Exception:
-        checks["ollama"] = {"ok": False, "erreur": "Ollama ne répond pas : lance l'application Ollama."}
+    checks["llm"] = assistant.llm.health()
 
     ok = all(check["ok"] for check in checks.values())
     return JSONResponse(status_code=200 if ok else 503,
@@ -168,7 +161,7 @@ def meta(request: Request):
         "dpe_classes": DPE_CLASSES,
         "mesures": MEASURE_LABELS,
         "regroupements": GROUP_LABELS,
-        "modele_llm": config.LLM_MODEL,
+        "modele_llm": assistant_of(request).llm.model,
     }
 
 
